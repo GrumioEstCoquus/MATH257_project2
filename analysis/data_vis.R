@@ -6,14 +6,16 @@ library(maps)
 library(sf)
 library(tidyverse)
 
+
 filename <- 'anser_fabalis_2011-2019.csv'
-dat <- read.csv(file.path('MATH257_project2/data', filename), sep = ',', header =T)
-finland_map <- st_read("MATH257_project2/data/fi.json")
+dat <- read.csv(file.path('data', filename), sep = ',', header =T)
+finland_map <- st_read("data/fi.json")
 dat$date <- chron(as.character(dat$date), format = 'd.m.y')
 
 
 hist(dat$fabalis)
 hist(dat$rossicus)
+hist(dat$fabalis /(dat$fabalis + dat$rossicus))
 
 temp <- map(regions = 'Finland')
 
@@ -89,6 +91,17 @@ dat_autumn <- dat[order(dat$date),]
 dat_autumn <- dat_autumn[rows,]
 
 
+saveRDS(dat_autumn, "data/dat_autumn.rds")
+saveRDS(dat_autumn_long, "data/data_autumn_long.rds")
+
+
+sum(dat_autumn$fabalis >= 1000)
+sum(dat_autumn$rossicus == 0)
+
+summary(dat_autumn$fabalis)
+summary(dat_autumn$rossicus)
+sd(dat_autumn$rossicus)
+
 dat_autumn_sf <- st_as_sf(dat_autumn, coords = c('x','y'), crs = 4326)
 dat_autumn_sf <- st_transform(dat_autumn_sf, crs = st_crs(finland_map))
 
@@ -100,6 +113,21 @@ dat_autumn_long <- dat_autumn_sf |>
     values_to = 'count'
   ) |>
   filter(count > 0)
+
+
+hist(dat_autumn$fabalis)
+hist(dat_autumn$rossicus)
+hist(dat_autumn$fabalis /(dat_autumn$fabalis + dat_autumn$rossicus))
+
+ggplot(data = dat_autumn, aes(x = fabalis / (fabalis + rossicus))) +
+  geom_histogram(color = '#f48095', fill= '#f48067', bins = 10) +
+  ggtitle("Distribution of the proportion of taiga bean geese") +
+  xlab("Proportion of taiga geese")
+## Graph description for paper
+## The distribution of taiga geese are clearly not uniform. The vast majority of observations
+## only recorded one subspecies of bean goose. These leads to two spikes at proportion equal to 0
+## and proportion equal to 1.
+
 
 ggplot() +
   geom_sf(data = finland_map) +
@@ -122,64 +150,12 @@ ggplot() +
   geom_sf(data = dat_autumn_long, aes(size = count, color = count)) +
   facet_grid(subspecies ~ month) +
   coord_sf() +
-  theme_minimal()
-
-
-
-####SPRING MONTHS
-
-SEASON <- 'spring' # 'spring' or 'autumn'
-
-
-# filter only observations that fit the defined spring or autumn days
-rows <- sapply(dat$date, function(date) {
-  if (SEASON=='spring')
-    return(within_interval(date, SPRING$start, SPRING$end))
-  else if (SEASON=='autumn')
-    return(within_interval(date, AUTUMN$start, AUTUMN$end))
-  else
-    stop('Unknown season: ', SEASON)
-})
-
-dat_spring <- dat[rows,]
-dat_spring <- dat[order(dat$date),]
-dat_spring <- dat_spring[rows,]
-
-
-dat_spring_sf <- st_as_sf(dat_spring, coords = c('x','y'), crs = 4326)
-dat_spring_sf <- st_transform(dat_spring_sf, crs = st_crs(finland_map))
-
-
-dat_spring_long <- dat_spring_sf |>
-  pivot_longer(
-    cols = c(fabalis, rossicus),
-    names_to = 'subspecies',
-    values_to = 'count'
-  ) |>
-  filter(count > 0)
-
-ggplot() +
-  geom_sf(data = finland_map) +
-  geom_sf(data = dat_spring_long,
-          aes(size = count, color = count),
-          #aes(color = count),
-          alpha = 0.5
-  ) +
-  facet_wrap(~ subspecies)+
-  scale_size_continuous(name = 'Observations') +
-  scale_color_viridis_c(name = 'Observations') +
-  coord_sf() +
-  theme_minimal()
-
-dat_spring_long <- dat_spring_long |>
-  mutate(month = format(date, "%Y-%m"))
-
-ggplot() +
-  geom_sf(data = finland_map, fill = "gray95", color = "gray70") +
-  geom_sf(data = dat_spring_long, aes(size = count, color = count)) +
-  facet_grid(subspecies ~ month) +
-  coord_sf() +
   theme_minimal() +
-  scale_size_continuous(name = 'Observations') +
-  scale_color_viridis_c(name = 'Observations')
+  scale_size_continuous(name= 'Observations') +
+  scale_color_viridis_c(name = 'Observations') +
+  ggtitle(label = "Tundra and Taiga bean goose observations for Autumn months")
+# Description to add to report
+# Color and size both represent the number of each subspecies observed. There number of observed
+# taiga and tundra geese both are much smaller during August and November compared to September and October.
+# The largest observations for taiga geese are in north-west Finland, whereas they are in south-east Finland for tundra.
 
