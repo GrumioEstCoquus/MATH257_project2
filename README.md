@@ -5,7 +5,7 @@ Repository for project for MATH 257 at SJSU.
 
 ## External Resources
 
-The final report and code were written by [Joseph Burks].
+The final report and code were written by [Joseph Burks], [Malhar Patil].
 
 
 # Acknowledgments

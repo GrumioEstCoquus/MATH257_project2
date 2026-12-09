@@ -13,6 +13,9 @@ number-sections: true
 header-includes:
   \usepackage{float}
   \floatplacement{figure}{H}
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
 ```{r}
@@ -31,27 +34,81 @@ set.seed(1234)
 
 
 ```
+
 # Introduction {#sec-introduction}
 
-Knowledge of animal population distributions is paramount for developing conservation and management strategies. Understanding the spatial-temporal relationships is especially important when different populations with different conservation strategies overlap. This report examines Piironen et al.’s study “Predicting spatio-temporal distributions of migratory populations using Gaussian process modelling,” which uses Gaussian processes (GP) to model the distributions of two subspecies of bean geese in Finland.
+Knowledge of animal population distributions is paramount for developing
+conservation and management strategies. Understanding the
+spatial-temporal relationships is especially important when different
+populations with different conservation strategies overlap. This report
+examines Piironen et al.’s study “Predicting spatio-temporal
+distributions of migratory populations using Gaussian process
+modelling,” which uses Gaussian processes (GP) to model the
+distributions of two subspecies of bean geese in Finland.
 
-The two subspecies are the tundra and taiga bean geese, and both are migratory birds that fly through Finland. Both currently have the same conservation status; however, the tundra bean goose population has more than doubled since the 1980s, to around 600,000 (cite). During the same period, the taiga bean goose population has steadily declined to around 70,000 (cite). Because of the difficulty for untrained observers to distinguish the subspecies, there are concerns about developing future strategies to control the abundant tundra goose population without impairing taiga geese.
+The two subspecies are the tundra and taiga bean geese, and both are
+migratory birds that fly through Finland. Both currently have the same
+conservation status; however, the tundra bean goose population has more
+than doubled since the 1980s, to around 600,000 (cite). During the same
+period, the taiga bean goose population has steadily declined to around
+70,000 (cite). Because of the difficulty for untrained observers to
+distinguish the subspecies, there are concerns about developing future
+strategies to control the abundant tundra goose population without
+impairing taiga geese.
 
-Previous analysis shows that tundra geese made up the majority of bean geese hunted in south-eastern Finland (cite). In western and northern Finland the majority were taiga geese (CITE). Despite broadly overlapping population distributions, some spatial differences exist.
+Previous analysis shows that tundra geese made up the majority of bean
+geese hunted in south-eastern Finland (cite). In western and northern
+Finland the majority were taiga geese (CITE). Despite broadly
+overlapping population distributions, some spatial differences exist.
 
-Piironen et al. uses a GP to model the spatial-temporal trends. The authors did compare various GP models; however, their paper does not have an overall validation of the chosen model. We used the same model proposed by Piironen et al. and used leave-one-block-out validation. We got a root mean square error (RMSE) of (RMSE Number) and R^2 of (r^2 number). Overall, the model does not appear to fit the data well. Further research could compare our results with more common species distribution modeling methods such as GLM or Maximum Entropy
+Piironen et al. uses a GP to model the spatial-temporal trends. The
+authors did compare various GP models; however, their paper does not
+have an overall validation of the chosen model. We used the same model
+proposed by Piironen et al. and used leave-one-block-out validation. We
+got a root mean square error (RMSE) of (RMSE Number) and R\^2 of (r\^2
+number). Overall, the model does not appear to fit the data well.
+Further research could compare our results with more common species
+distribution modeling methods such as GLM or Maximum Entropy
 
-The remainder of this report is structured as follows: @sec-data discusses the data, @sec-methods discusses the model, @sec-results discusses the results, and @sec-discussion discusses the findings, weaknesses, and further questions.
+The remainder of this report is structured as follows: @sec-data
+discusses the data, @sec-methods discusses the model, @sec-results
+discusses the results, and @sec-discussion discusses the findings,
+weaknesses, and further questions.
 
 # Data {#sec-data}
 
-The data are from the online bird observation portal Tiira and were collected by BirdLife Finland during the years 2011-2019. The observations efforts were not evenly distributed spatially or temporally. Moreover, numerous birdwatchers with various expertise contributed to the dataset. As a result, the dataset may contain misidentified birds. Both of these increase the uncertaintiy of the data.
+The data are from the online bird observation portal Tiira and were
+collected by BirdLife Finland during the years 2011-2019. The
+observations efforts were not evenly distributed spatially or
+temporally. Moreover, numerous birdwatchers with various expertise
+contributed to the dataset. As a result, the dataset may contain
+misidentified birds. Both of these increase the uncertaintiy of the
+data.
 
-Each observation contains date, location (coordinates), number of observed taiga, and number of observed tundra. The analysis only includes observations if the subspecies taiga or tundra were recorded and if they were recorded as flying. This leaves around 19,500 observations. We further reduced the data only to include observations made in Autumn, which Piironen et al. defined as August, September, October, and November. Piironen et al. fit two GPs on the Spring and Autumn datasets. In this report we only looked at the Autumn model.
+Each observation contains date, location (coordinates), number of
+observed taiga, and number of observed tundra. The analysis only
+includes observations if the subspecies taiga or tundra were recorded
+and if they were recorded as flying. This leaves around 19,500
+observations. We further reduced the data only to include observations
+made in Autumn, which Piironen et al. defined as August, September,
+October, and November. Piironen et al. fit two GPs on the Spring and
+Autumn datasets. In this report we only looked at the Autumn model.
 
-As a result, our dataset contains 3327 observations. The mean number of observed taiga bean geese is 28.84 with a standard deviation of 224.206. Approximately 1600 observations record 0 observed taiga geese. The mean number of tundra bean geese is 58.21 with a standard deviation of 325.598.  Approximately 1400 observations record 0 observed tundra geese, and there is a max of 12500. Both subspecies have large standard deviations and large observed maximums. 
+As a result, our dataset contains 3327 observations. The mean number of
+observed taiga bean geese is 28.84 with a standard deviation of 224.206.
+Approximately 1600 observations record 0 observed taiga geese. The mean
+number of tundra bean geese is 58.21 with a standard deviation of
+325.598. Approximately 1400 observations record 0 observed tundra geese,
+and there is a max of 12500. Both subspecies have large standard
+deviations and large observed maximums.
 
-@fig-taiga-dist and @fig-tundra-dist show the distributions of the number of observed taiga and tundra bean geese respectively. Both distributions look very similar. They are heavily right skewed. Both have a significant number of 0 observations recorded, and both have large observations. There are numerous observations where the number of geese recorded is over one thousand. 
+@fig-taiga-dist and @fig-tundra-dist show the distributions of the
+number of observed taiga and tundra bean geese respectively. Both
+distributions look very similar. They are heavily right skewed. Both
+have a significant number of 0 observations recorded, and both have
+large observations. There are numerous observations where the number of
+geese recorded is over one thousand.
+
 ```{r}
 #| echo: false
 #| warning: false
@@ -82,7 +139,11 @@ ggplot(data = dat_autumn, aes(x = rossicus)) +
   theme_minimal()
 ```
 
-Instead of modelling the number of taiga and tundra bean geese directly, we model that proportion of taiga bean goose at each observations. @fig-prop-dist shows the distribution of this proportion. Over 90% of observations have a recorded proportion of 0 or 1.
+Instead of modelling the number of taiga and tundra bean geese directly,
+we model that proportion of taiga bean goose at each observations.
+@fig-prop-dist shows the distribution of this proportion. Over 90% of
+observations have a recorded proportion of 0 or 1.
+
 ```{r}
 #| echo: false
 #| warning: false
@@ -96,7 +157,18 @@ ggplot(data = dat_autumn, aes(x = fabalis / (fabalis + rossicus))) +
   xlab("Proportion of taiga geese")
 ```
 
-@fig-obs-loc shows the location of the observations. The top row represents the observed taiga, and the bottom row is the number of tundra. The columns are the months in which the observation was made (from left to right, August, September, October, November). The color and size of each point represent the number of observed geese. There appears to be a temporal effect. The number of geese for both subspecies increases in September and October, before decreasing in November. This makes sense because bean geese are migratory birds. There also appears to be a spatial difference between tundra and taiga geese. Taiga geese appear to be mostly distributed in south-western and northern Finland. Tundra geese are mostly distributed in south-eastern Finland, which matches with Piironen et al.’s results.
+@fig-obs-loc shows the location of the observations. The top row
+represents the observed taiga, and the bottom row is the number of
+tundra. The columns are the months in which the observation was made
+(from left to right, August, September, October, November). The color
+and size of each point represent the number of observed geese. There
+appears to be a temporal effect. The number of geese for both subspecies
+increases in September and October, before decreasing in November. This
+makes sense because bean geese are migratory birds. There also appears
+to be a spatial difference between tundra and taiga geese. Taiga geese
+appear to be mostly distributed in south-western and northern Finland.
+Tundra geese are mostly distributed in south-eastern Finland, which
+matches with Piironen et al.’s results.
 
 ```{r}
 #| echo: false
@@ -110,21 +182,28 @@ ggplot(data = dat_autumn, aes(x = fabalis / (fabalis + rossicus))) +
 finland_map <- st_read("../data/fi.json", quiet = T)
 dat_autumn_long <- readRDS('../data/data_autumn_long.rds')
 ggplot() +
-  geom_sf(data = finland_map, fill = "gray95", color = "gray70") +
-  geom_sf(data = dat_autumn_long, aes(size = count, color = count)) +
+  geom_sf(
+    data = finland_map,
+    fill = "gray95",
+    color = "gray70",
+    show.legend = FALSE
+  ) +
+  geom_sf(
+    data = dat_autumn_long,
+    aes(size = count, color = count),
+    alpha = 0.5,
+    show.legend = FALSE
+  ) +
   facet_grid(subspecies ~ month) +
   coord_sf() +
   theme_minimal() +
-  scale_size_continuous(name= 'Observations') +
-  scale_color_viridis_c(name = 'Observations') +
-  ggtitle(label = "Tundra and Taiga bean goose observations for Autumn months")
+  ggtitle("Tundra and taiga bean-goose observations during autumn")
 
 ```
 
-
-
 # Methods {#sec-methods}
 
+<<<<<<< HEAD
 
 The covariance function we used has a structure that can be factored into spatial and temporal components. The multiplicative covariance allows the spatial variation to be dependent on time. The spatial component uses the neural network covariance function (CITE).
 $$k_{nn}(\mathbf{x},\mathbf{x^{\prime}}) = \dfrac{2}{\pi}\mbox{sin}^{-1}\left( \dfrac{2k_{lin}(\mathbf{x,{x^{\prime}}})}{\sqrt{1+2k_{lin}(\mathbf{x,x^{\prime})}}\sqrt{1+2k_{lin}(x^{\prime},x^{\prime}})}\right)$$ 
@@ -133,18 +212,120 @@ $$ k_{lin}(\mathbf{x},{\mathbf{x^{\prime}}}) = \tau^2(\tau^2_0 + \mathbf{x}^T{\m
 Is the linear kernel.
 The neural network covariance function is non-stationary, which allows the latent function $f$ to vary slowly on the boundaries of the input and more rapidly in the middle. The neural network covariance function has two hyperparameters $\tau_o$ and $\tau$ which control how rapidly $f$ varies and the region where $f$ can vary substantially.
 The temporal component is further factored into two covariance functions. Two are periodic covariance functions with period $T = 365$ days. This kernel using a transformation of the inputs $\tilde{t} = (sin\dfrac{2\pi t}{T}, cos\dfrac{2\pi t}{T})$ for a base covariance function. The base covariance function we used is again the neural network covariance function. The second temporal component uses the squared exponential kernel: 
+=======
+The covariance function we used has a structure that can be factored
+into spatial and temporal components. The multiplicative covariance
+allows the spatial variation to be dependent on time. The spatial
+component uses the neural network covariance function (CITE).
+$$k_{nn}(\mathbf{x},\mathbf{x^{\prime}}) = \dfrac{2}{\pi}\mbox{sin}^{-1}\left( \dfrac{2k_{lin}(\mathbf{x,{x^{\prime}}})}{\sqrt{1+2k_{lin}(\mathbf{x,x^{\prime})}}\sqrt{1+2k_{lin}(x^{\prime},x^{\prime}})}\right)$$
+Where
+$$ k_lin(\mathbf{x},{\mathbf{x^{\prime}}}) = \tau^2(\tau^2_0 + \mathbf{x}^T{mathbf{x^{\prime}}})$$
+Is the linear kernel. The neural network covariance function is
+non-stationary, which allows the latent function $f$ to vary slowly on
+the boundaries of the input and more rapidly in the middle. The neural
+network covariance function has two hyperparameters $\tau_o$ and $\tau$
+which control how rapidly $f$ varies and the region where $f$ can vary
+substantially. The temporal component is further factored into two
+covariance functions. Two are periodic covariance functions with period
+$T = 365$ days. This kernel using a transformation of the inputs
+$\tilde{t} = (sin\dfrac{2\pi t}{T}, cos\dfrac{2\pi t}{T})$ for a base
+covariance function. The base covariance function we used is again the
+neural network covariance function. The second temporal component uses
+the squared exponential kernel:
+>>>>>>> 60d7db34daf37f6c2253f2e0dbd036bd15729640
 $$k_{se}(\mathbf{x},{\mathbf{x^{\prime}}}) = \sigma^2_f exp\left(-\dfrac{(\mathbf{x}-{\mathbf{x^{\prime}}})^T(\mathbf{x}- {\mathbf{x^{\prime}}})}{2l}\right)$$
-The squared exponential kernel allows for some deviation from the exact periodicity. The length-scale hyperparameter $l$ determines how periodic the temporal variation is ($l \rightarrow \infty$ gives exact periodicity). $\sigma^2_f$ controls the overall size of the variation of the latent function. 
-Hence the temporal covariance function is
+The squared exponential kernel allows for some deviation from the exact
+periodicity. The length-scale hyperparameter $l$ determines how periodic
+the temporal variation is ($l \rightarrow \infty$ gives exact
+periodicity). $\sigma^2_f$ controls the overall size of the variation of
+the latent function. Hence the temporal covariance function is
 $$k_t(t,{t^{\prime}} = k_{se}(t,{t^{\prime}})k_{\mbox{periodic}}(t,{t^{\prime}}).$$
-Combining this with the spatial covariance function gives the full covariance function 
+Combining this with the spatial covariance function gives the full
+covariance function
 $$k_{nn}(\mathbf{x},\mathbf{{x^{\prime}}})k_{se}(t,{t^{\prime}})k_{nn}(\tilde{\mathbf{t}},{\tilde{\mathbf{t^{\prime}}}}).$$
-All visualization and analysis were performed in R [@R-cite]. For fitting the GP models, we used the R package gplite (cite).
+All visualization and analysis were performed in R [@R-cite]. For
+fitting the GP models, we used the R package gplite (cite).
 
+For observation $i$, let $y_i$ represent the number of taiga bean geese observed and let $n_i$ represent the total number of bean geese observed. Therefore, $n_i-y_i$ represents the number of tundra bean geese. Because the response is a count of taiga geese out of a total number of geese, we used a beta-binomial observation model:
+
+$$y_i \mid p_i \sim \operatorname{Binomial}(n_i,p_i)$$
+
+where $p_i$ is the probability that an observed goose is a taiga bean goose. To allow for more variation in the data than a basic binomial model, we modeled $p_i$ using a beta distribution:
+
+$$ p_i \mid \mu_i \sim \operatorname{Beta}\left(\frac{\mu_i}{\phi}, \frac{1-\mu_i}{\phi} \right) $$
+
+Here, $\mu_i$ represents the expected proportion of taiga bean geese and $\phi$ allows the model to account for additional variation in the observations.
+
+The expected taiga proportion depends on the location and the date of the observation. Let
+
+$$ \mathbf{z}_i=(x_{i1},x_{i2},t_i) $$
+
+denote the longitude, latitude, and date for observation $i$. We modeled the expected taiga proportion using a latent function $$f(\mathbf{z})$$:
+
+$$\mu(\mathbf{z})= \frac{1}{1+\exp[-f(\mathbf{z})]} $$
+
+The logistic transformation forces $$\mu(\mathbf{z})$$ to be between 0 and 1. A Gaussian-process was placed on the latent function:
+
+$$ f(\mathbf{z})\sim \operatorname{GP}\left(0,k(\mathbf{z},\mathbf{z}')\right)$$
+
+This allows the model to make smooth predictions across different locations and dates. Observations that are close together in location and time are expected to have more similar taiga proportions.
+
+We fitted separate Gaussian-process models for spring and autumn
+migration. The models were implemented in R using the `gplite` package. Because the full dataset is large and a regular Gaussian process would be too computationally expensive, the model used a sparse Gaussian-process approximation using fewer points and a Laplace approximation for the non-Gaussian likelihood. To evaluate the performance of the prediction, we used a leave-one-spatial-block-out validation. Finland was divided into spatial blocks. During each validation run, one spatial block was removed from the training data, the model was fitted using the remaining blocks, and a prediction was made for the single omitted block. We evaluated these predictions using root mean squared error (RMSE), mean absolute error (MAE), ($R^2$), and prediction-interval coverage.
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+loo <- readRDS("../data/loo_results.rds")
+
+observed <- loo$observed
+predicted <- loo$predicted
+rmse <- sqrt(mean((observed - predicted)^2, na.rm = TRUE))
+mae <- mean(abs(observed - predicted), na.rm = TRUE)
+r_squared <- 1 - sum((observed - predicted)^2, na.rm = TRUE) / sum((observed - mean(observed, na.rm = TRUE))^2, na.rm = TRUE)
+coverage <- mean(loo$covered, na.rm = TRUE)
+loo$width <- loo$upper - loo$lower
+mean_width <- mean(loo$width)
+```
 
 # Results {#sec-results}
 
+The leave-one-spatial-block-out validation evaluated how well the Gaussian-process model predicted taiga proportions in areas that were excluded from model fitting. The model had an RMSE of `r round(rmse, 3)`, an MAE of `r round(mae, 3)`, and an $R^2$ of `r round(r_squared, 3)`. Since the response variable is between 0 and 1, the MAE indicates that the model's predictions differed from the observed taiga proportions by about $30$ percentage points on average. The $R^2$ value shows that the predictions explained about $42$% of the variation in the proportions. 
+
+The prediction intervals contained `r round(coverage * 100, 3)`% of the observed values. Since the intervals were very wide, with an average width of `r round(mean_width, 3)`, the high coverage does not necessarily indicate highly precise predictions. The model showed moderate but uncertain predictive performance.
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| label: fig-validation
+#| fig-cap: "Predicted versus observed taiga proportions for observations in excluded spatial blocks. The red line represents perfect prediction."
+
+ggplot(loo, aes(x = observed, y = predicted)) + geom_point(alpha = 0.4) +
+  geom_abline(slope = 1, intercept = 0, color = "red") +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  labs(x = "Observed taiga proportion", y = "Predicted taiga proportion") +
+  theme_minimal()
+```
+
+@fig-validation compares the observed and predicted taiga proportions for observations in excluded spaital blocks. The red line shows a perfect prediciton. The model tends to predict values closer to the middle of the proportion and often overpredicts observations with a proportion near zero and underpredicts observations with a proportion near one. This indicates that the model does not make completely precise predictions for each individual observation.
+
+The Gaussian-process model predicted that taiga bean geese were more common across much of Finland early in the Autumn migration period. Later on in the season, the proportion of tundra bean geese increased especially in southeastern Finland. This can be seen in the observed data shown in @fig-obs-loc.
+
+Our reproduced results were generally consistent with the results reported by Piironen et al [@piironen2022]. The model suggested that the geographic distribution of the two types of bean geese changed over time. Taiga bean geese were more broadly distributed across Finland while tundra bean geese were located more in the southeastern region of Finland. These results were found in the original paper. The paper also reported that tundra bean geese became more common later in Autumn. Our data showed a similar seasonal pattern with both geese species increasing during September and October and decreasing in November. However, we only looked at Autumn data and not Spring data. Our model had different validation measures for predictive performance compared to the original study. 
 
 # Discussion {#sec-discussion}
+
+## Main findings
+
+Our analysis generally supported the main conclusions of the original study [@piironen2022]. Taiga bean geese were more broadly distributed across Finland, while tundra bean geese were more concentrated in southeastern Finland. The observations also showed that tundra geese became more common later in the autumn migration period. The Gaussian-process model captured some of these spatial and temporal patterns. However, the validation results indicate that the model did not make highly precise predictions for every single held-out observation. The results suggest that the model captured meaningful broad patterns but was less reliable for predicting individual observations.
+
+A strength of using the Gaussian-process model is that it fits our data appropriately. Because nearby locations and nearby dates most likely have more similar proportions of types of bean geese, a Gaussian-process makes sense. The model also provides prediction intervals, allowing uncertainty to be reported instead of only providing single predictions. The prediction intervals covered approximately $99.7$% of the observed values but due to the large width of the intervals, the high coverage most likely comes from conservative intervals.
+
+There are also several limitations to the analysis. The data were collected by humans so some birds may have been misidentified. These birdwatchers did not collect the same amount of data everywhere or at every time. Also, flying geese may have been missed in the dataset due to the observations including primarily geese on the ground. In addition, the model predicts the proportion of taiga geese among observed geese rather than the total population size. Our validation was also limited to the autumn data and used leave-one-spatial-block-out validation. Therefore, the validation results describe how well the model predicted observations in excluded geographic areas during autumn. They did not evaluate the spring model.
+
+Future research could improve the model by including additional variables such as weather, wind, habitat and food availability. Additional validation could be performed separately for spring and autumn, and the model could be evaluated using other spatial models. Comparing the prediction accuracy and uncertainty estimates of several methods would help determine whether the Gaussian process provides the best model for this type of data.
 
 # References
