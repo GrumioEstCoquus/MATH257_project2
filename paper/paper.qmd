@@ -129,7 +129,7 @@ ggplot() +
 The covariance function we used has a structure that can be factored into spatial and temporal components. The multiplicative covariance allows the spatial variation to be dependent on time. The spatial component uses the neural network covariance function (CITE).
 $$k_{nn}(\mathbf{x},\mathbf{x^{\prime}}) = \dfrac{2}{\pi}\mbox{sin}^{-1}\left( \dfrac{2k_{lin}(\mathbf{x,{x^{\prime}}})}{\sqrt{1+2k_{lin}(\mathbf{x,x^{\prime})}}\sqrt{1+2k_{lin}(x^{\prime},x^{\prime}})}\right)$$ 
 Where 
-$$ k_lin(\mathbf{x},{\mathbf{x^{\prime}}}) = \tau^2(\tau^2_0 + \mathbf{x}^T{mathbf{x^{\prime}}})$$
+$$ k_{lin}(\mathbf{x},{\mathbf{x^{\prime}}}) = \tau^2(\tau^2_0 + \mathbf{x}^T{\mathbf{x^{\prime}}})$$
 Is the linear kernel.
 The neural network covariance function is non-stationary, which allows the latent function $f$ to vary slowly on the boundaries of the input and more rapidly in the middle. The neural network covariance function has two hyperparameters $\tau_o$ and $\tau$ which control how rapidly $f$ varies and the region where $f$ can vary substantially.
 The temporal component is further factored into two covariance functions. Two are periodic covariance functions with period $T = 365$ days. This kernel using a transformation of the inputs $\tilde{t} = (sin\dfrac{2\pi t}{T}, cos\dfrac{2\pi t}{T})$ for a base covariance function. The base covariance function we used is again the neural network covariance function. The second temporal component uses the squared exponential kernel: 
