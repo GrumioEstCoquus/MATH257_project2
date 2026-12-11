@@ -129,6 +129,7 @@ ggplot(data = dat_autumn, aes(x = fabalis / (fabalis + rossicus))) +
 ## and proportion equal to 1.
 
 
+
 ggplot() +
   geom_sf(data = finland_map) +
   geom_sf(data = dat_autumn_long,
@@ -159,3 +160,23 @@ ggplot() +
 # taiga and tundra geese both are much smaller during August and November compared to September and October.
 # The largest observations for taiga geese are in north-west Finland, whereas they are in south-east Finland for tundra.
 
+
+
+
+
+
+dat_autumn$prop <- dat_autumn$fabalis / (dat_autumn$fabalis + dat_autumn$rossicus)
+dat_autumn <- dat_autumn|>
+  mutate(month = format(date, "%Y-%m"))
+dat_autumn_sf <- st_as_sf(dat_autumn, coords = c('x','y'), crs = 4326)
+dat_autumn_sf <- st_transform(dat_autumn_sf, crs = st_crs(finland_map))
+
+ggplot() +
+  geom_sf(data = finland_map, fill = "gray95", color = "gray70") +
+  geom_sf(data = dat_autumn_sf, aes(color = prop)) +
+  facet_wrap(~month, nrow = 1) +
+  coord_sf() +
+  theme_minimal() +
+  scale_size_continuous(name= 'Observations') +
+  scale_color_viridis_c(name = 'Observations') +
+  ggtitle(label = "Proportion of taiga bean goose for Autumn months")
