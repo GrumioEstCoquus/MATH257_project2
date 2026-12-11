@@ -70,7 +70,7 @@ weaknesses, and further questions.
 # Data {#sec-data}
 
 The data are from the online bird observation portal Tiira and were
-collected by BirdLife Finland during the years 2011-2019. The
+collected by BirdLife Finland during the years 2011-2019. The exact dataset used in this report is avialble on Piironen's Zenodo repository [@zenodo]. The
 observations efforts were not evenly distributed spatially or
 temporally. Moreover, numerous birdwatchers with various expertise
 contributed to the dataset. As a result, the dataset may contain
